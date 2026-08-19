@@ -1,0 +1,7 @@
+# A Namespace is just a folder for Kubernetes objects.
+# Everything in this project lives in "demo", so you can wipe the whole
+# project with a single command without touching anything else on the cluster.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: demo

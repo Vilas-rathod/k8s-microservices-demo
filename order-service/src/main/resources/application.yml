@@ -1,0 +1,42 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: order-service
+
+# Addresses of the services this one calls.
+# Defaults are Kubernetes Service names - in Phase 2 you will move these
+# values out of the jar and into a ConfigMap.
+services:
+  user:
+    url: http://user-service:8081
+  payment:
+    url: http://payment-service:8083
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://service-registry:8761/eureka
+    registry-fetch-interval-seconds: 10
+  instance:
+    prefer-ip-address: true
+
+logging:
+  level:
+    com.netflix.discovery: WARN
+
+---
+spring:
+  config:
+    activate:
+      on-profile: local
+services:
+  user:
+    url: http://localhost:8081
+  payment:
+    url: http://localhost:8083
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka

@@ -1,0 +1,20 @@
+server:
+  port: 8761
+
+spring:
+  application:
+    name: service-registry
+
+eureka:
+  client:
+    # The registry does not register with itself and does not need a copy
+    # of its own registry.
+    register-with-eureka: false
+    fetch-registry: false
+  instance:
+    hostname: service-registry
+
+logging:
+  level:
+    com.netflix.eureka: WARN
+    com.netflix.discovery: WARN

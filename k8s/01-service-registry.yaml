@@ -1,0 +1,63 @@
+# =============================================================================
+# SERVICE REGISTRY (Eureka)
+# =============================================================================
+# Read this file top to bottom once - the other four are the same shape.
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# 1. DEPLOYMENT - "keep 1 copy of this container running, forever"
+#
+# You never create Pods by hand. You describe the desired state here, and the
+# Deployment controller makes reality match it. Delete a Pod and a new one
+# appears within seconds - that is the Deployment doing its job.
+# -----------------------------------------------------------------------------
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: service-registry
+  namespace: demo
+  labels:
+    app: service-registry
+spec:
+  replicas: 1
+  selector:
+    # Which Pods does this Deployment own? The ones whose labels match.
+    matchLabels:
+      app: service-registry
+  template:
+    # Everything below is the blueprint for the Pods that get created.
+    metadata:
+      labels:
+        app: service-registry   # must match the selector above
+    spec:
+      containers:
+        - name: service-registry
+          image: service-registry:1.0
+          # Never pull from Docker Hub - this image only exists on your machine.
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8761
+---
+# -----------------------------------------------------------------------------
+# 2. SERVICE - "a stable name and IP in front of those Pods"
+#
+# Pods die and come back with new IPs. A Service does not. Anything inside the
+# cluster can talk to http://service-registry:8761 and it keeps working.
+#
+# type: NodePort also opens a port on your machine (30761) so you can reach the
+# Eureka dashboard from a browser. The other services do not get this - they
+# stay internal, which is exactly how a real system is built.
+# -----------------------------------------------------------------------------
+apiVersion: v1
+kind: Service
+metadata:
+  name: service-registry
+  namespace: demo
+spec:
+  type: NodePort
+  selector:
+    app: service-registry   # send traffic to Pods carrying this label
+  ports:
+    - port: 8761            # the port the Service listens on inside the cluster
+      targetPort: 8761      # the port on the container
+      nodePort: 30761       # the port on your machine -> http://localhost:30761

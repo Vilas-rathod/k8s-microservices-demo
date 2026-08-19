@@ -1,0 +1,43 @@
+# =============================================================================
+# PAYMENT SERVICE
+# # Authorises payments. Called by order-service.
+# =============================================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payment-service
+  namespace: demo
+  labels:
+    app: payment-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: payment-service
+  template:
+    metadata:
+      labels:
+        app: payment-service
+    spec:
+      containers:
+        - name: payment-service
+          image: payment-service:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8083
+---
+# ClusterIP is the default Service type: reachable from inside the cluster only.
+# There is deliberately no way to hit this from Postman directly - all outside
+# traffic must go through the API Gateway.
+apiVersion: v1
+kind: Service
+metadata:
+  name: payment-service
+  namespace: demo
+spec:
+  type: ClusterIP
+  selector:
+    app: payment-service
+  ports:
+    - port: 8083
+      targetPort: 8083

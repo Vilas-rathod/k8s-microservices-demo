@@ -1,0 +1,75 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      routes:
+        # ------------------------------------------------------------------
+        # These URIs are plain Kubernetes Service names.
+        #
+        # "user-service" resolves inside the cluster because we create a
+        # Service object with that name in k8s/02-user-service.yaml. No IPs,
+        # no hostnames, no config to update when a Pod is replaced.
+        #
+        # In Phase 5 you can switch these to lb://USER-SERVICE to route
+        # through Eureka instead, and compare the two approaches.
+        # ------------------------------------------------------------------
+        - id: user-service
+          uri: http://user-service:8081
+          predicates:
+            - Path=/api/users/**
+
+        - id: order-service
+          uri: http://order-service:8082
+          predicates:
+            - Path=/api/orders/**
+
+        - id: payment-service
+          uri: http://payment-service:8083
+          predicates:
+            - Path=/api/payments/**
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://service-registry:8761/eureka
+    registry-fetch-interval-seconds: 10
+  instance:
+    # Register the Pod IP rather than the Pod hostname, so entries in the
+    # Eureka dashboard are actually reachable from inside the cluster.
+    prefer-ip-address: true
+
+logging:
+  level:
+    com.netflix.discovery: WARN
+
+---
+# Profile used when you run the jar directly on your laptop:
+#   mvn spring-boot:run -Dspring-boot.run.profiles=local
+spring:
+  config:
+    activate:
+      on-profile: local
+  cloud:
+    gateway:
+      routes:
+        - id: user-service
+          uri: http://localhost:8081
+          predicates:
+            - Path=/api/users/**
+        - id: order-service
+          uri: http://localhost:8082
+          predicates:
+            - Path=/api/orders/**
+        - id: payment-service
+          uri: http://localhost:8083
+          predicates:
+            - Path=/api/payments/**
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka
